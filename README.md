@@ -4,7 +4,7 @@
 
 🔗 **المعاينة الحية:** https://dukkan-store.great-site.net  ·  لوحة التحكم: https://dukkan-store.great-site.net/admin
 
-![الصفحة الرئيسية](screenshots/01-home.png)
+![الصفحة الرئيسية](screenshots/live/1-home-hero.jpg)
 
 ## المميزات
 
@@ -70,6 +70,6 @@ HTML5 · CSS3 (Grid / Flexbox / متغيرات CSS) · JavaScript بدون مك�
 ## لقطات الشاشة
 | | |
 |---|---|
-| ![](screenshots/02-products.png) | ![](screenshots/03-product.png) |
-| ![](screenshots/04-cart.png) | ![](screenshots/05-checkout.png) |
-| ![](screenshots/11-admin-dashboard.png) | ![](screenshots/13-admin-order.png) |
+| ![](screenshots/live/2-home-products.jpg) | ![](screenshots/live/3-shop.jpg) |
+| ![](screenshots/live/4-product.jpg) | ![](screenshots/live/5-admin-dashboard.png) |
+| ![](screenshots/live/6-admin-order.png) | ![](screenshots/live/7-invoice.png) |
