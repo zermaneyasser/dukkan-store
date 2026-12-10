@@ -31,50 +31,53 @@ $orders = $s->fetchAll();
 $counts = db()->query("SELECT status, COUNT(*) FROM orders GROUP BY status")->fetchAll(PDO::FETCH_KEY_PAIR);
 
 $pageTitle = 'الطلبات';
+$crumb = 'إدارة طلبات العملاء وتحديث حالتها';
 $active = 'orders';
 require __DIR__ . '/partials/header.php';
 ?>
-<div class="tabs">
-    <a href="?" class="<?= $status === '' ? 'active' : '' ?>">الكل <span><?= array_sum($counts) ?></span></a>
-    <?php foreach ($statuses as $key => $st): ?>
-        <a href="?status=<?= $key ?>" class="<?= $status === $key ? 'active' : '' ?>"><?= $st['label'] ?> <span><?= (int)($counts[$key] ?? 0) ?></span></a>
-    <?php endforeach; ?>
-</div>
-
-<div class="page-actions">
-    <form method="get" class="filter-bar">
+<div class="toolbar">
+    <nav class="tabs" aria-label="تصفية حسب الحالة">
+        <a href="?<?= e(http_build_query(array_filter(['q' => $q]))) ?>" class="<?= $status === '' ? 'active' : '' ?>">الكل <span><?= array_sum($counts) ?></span></a>
+        <?php foreach ($statuses as $key => $st): ?>
+            <a href="?<?= e(http_build_query(array_filter(['status' => $key, 'q' => $q]))) ?>" class="<?= $status === $key ? 'active' : '' ?>"><?= e($st['label']) ?> <span><?= (int)($counts[$key] ?? 0) ?></span></a>
+        <?php endforeach; ?>
+    </nav>
+    <form method="get" role="search">
         <?php if ($status): ?><input type="hidden" name="status" value="<?= e($status) ?>"><?php endif; ?>
-        <input type="search" name="q" value="<?= e($q) ?>" placeholder="رقم الطلب، اسم العميل أو الهاتف...">
-        <button class="btn">بحث</button>
+        <div class="search-input"><?= icon('search', 16) ?><input class="input" type="search" name="q" value="<?= e($q) ?>" placeholder="رقم الطلب، الاسم أو الجوال" aria-label="بحث في الطلبات"></div>
     </form>
 </div>
 
-<div class="card no-pad">
+<div class="card flush">
     <div class="table-wrap">
         <table class="table">
-            <thead><tr><th>رقم الطلب</th><th>العميل</th><th>المدينة</th><th>القطع</th><th>الإجمالي</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+            <thead><tr><th>الطلب</th><th>العميل</th><th>المدينة</th><th>القطع</th><th>الإجمالي</th><th>الحالة</th><th></th></tr></thead>
             <tbody>
-            <?php foreach ($orders as $o): ?>
-                <tr class="row-link" onclick="location='<?= url('admin/order.php?id=' . $o['id']) ?>'">
-                    <td><a href="<?= url('admin/order.php?id=' . $o['id']) ?>" dir="ltr"><strong><?= e($o['order_number']) ?></strong></a></td>
-                    <td><?= e($o['customer_name']) ?><br><small class="muted" dir="ltr"><?= e($o['phone']) ?></small></td>
+            <?php foreach ($orders as $o): $href = url('admin/order.php?id=' . $o['id']); ?>
+                <tr class="row-link" data-href="<?= $href ?>">
+                    <td><a href="<?= $href ?>"><b class="ltr"><?= e($o['order_number']) ?></b></a><br><small class="muted"><?= e(date('Y/m/d H:i', strtotime($o['created_at']))) ?></small></td>
+                    <td><?= e($o['customer_name']) ?><br><small class="muted ltr"><?= e($o['phone']) ?></small></td>
                     <td><?= e($o['city']) ?></td>
-                    <td><?= (int)$o['items'] ?></td>
-                    <td><strong><?= money($o['total']) ?></strong></td>
-                    <td><span class="badge <?= $statuses[$o['status']]['class'] ?>"><?= $statuses[$o['status']]['label'] ?></span></td>
-                    <td class="muted small"><?= e(date('Y/m/d H:i', strtotime($o['created_at']))) ?></td>
+                    <td class="num"><?= (int)$o['items'] ?></td>
+                    <td class="num"><b><?= money($o['total']) ?></b></td>
+                    <td><span class="status st-<?= e($o['status']) ?>"><?= e($statuses[$o['status']]['label']) ?></span></td>
+                    <td class="actions">
+                        <a class="btn btn-sm btn-icon" href="<?= url('admin/invoice.php?id=' . $o['id']) ?>" target="_blank" aria-label="الفاتورة" title="الفاتورة"><?= icon('print', 16) ?></a>
+                        <a class="btn btn-sm btn-icon btn-wa" href="https://wa.me/<?= e(preg_replace('/\D/', '', $o['phone'])) ?>" target="_blank" rel="noopener" aria-label="واتساب" title="واتساب"><?= icon('whatsapp', 16) ?></a>
+                    </td>
                 </tr>
             <?php endforeach; ?>
-            <?php if (!$orders): ?><tr><td colspan="7" class="center muted" style="padding:40px">لا توجد طلبات.</td></tr><?php endif; ?>
+            <?php if (!$orders): ?><tr><td colspan="7" class="empty-row">لا توجد طلبات مطابقة.</td></tr><?php endif; ?>
             </tbody>
         </table>
     </div>
 </div>
 
 <?php if ($pages > 1): ?>
-    <nav class="pagination">
+    <nav class="pagination" aria-label="الصفحات">
         <?php for ($i = 1; $i <= $pages; $i++): ?>
-            <a href="?<?= e(http_build_query(array_filter(['status' => $status, 'q' => $q, 'page' => $i]))) ?>" class="<?= $i === $page ? 'active' : '' ?>"><?= $i ?></a>
+            <?php if ($i === $page): ?><span class="current"><?= $i ?></span>
+            <?php else: ?><a href="?<?= e(http_build_query(array_filter(['status' => $status, 'q' => $q, 'page' => $i]))) ?>"><?= $i ?></a><?php endif; ?>
         <?php endfor; ?>
     </nav>
 <?php endif; ?>

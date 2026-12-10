@@ -1,12 +1,13 @@
 <?php
-/** @var string $pageTitle @var string $active */
+/** @var string $pageTitle @var string $active  (optional: $crumb, $topActions) */
 $newOrders = (int)db()->query("SELECT COUNT(*) FROM orders WHERE status = 'new'")->fetchColumn();
 $admin = current_admin();
 $nav = [
-    'dashboard'  => ['index.php',      'الرئيسية',   '<path d="M3 12l9-8 9 8M5 10v10h14V10"/>'],
-    'orders'     => ['orders.php',     'الطلبات',    '<path d="M6 2h12l2 6H4zM4 8h16v13H4zM9 12h6"/>'],
-    'products'   => ['products.php',   'المنتجات',   '<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/>'],
-    'categories' => ['categories.php', 'التصنيفات',  '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>'],
+    'dashboard'  => ['index.php',      'نظرة عامة', 'grid'],
+    'orders'     => ['orders.php',     'الطلبات',   'receipt'],
+    'products'   => ['products.php',   'المنتجات',  'box'],
+    'categories' => ['categories.php', 'التصنيفات', 'filter'],
+    'reviews'    => ['reviews.php',    'التقييمات', 'star'],
 ];
 ?>
 <!DOCTYPE html>
@@ -15,40 +16,51 @@ $nav = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title><?= e($pageTitle) ?> | لوحة التحكم - <?= e(config('app.name')) ?></title>
+    <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
+    <title><?= e($pageTitle) ?> | لوحة تحكم <?= e(config('app.name')) ?></title>
     <link rel="icon" href="<?= url('assets/img/favicon.svg') ?>" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= url('assets/css/style.css') ?>">
-    <link rel="stylesheet" href="<?= url('assets/css/admin.css') ?>">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="<?= url('assets/css/admin.css') ?>?v=2">
 </head>
-<body class="admin">
-<div class="admin-shell">
-    <aside class="sidebar" id="sidebar">
-        <a href="<?= url('admin/') ?>" class="logo logo-light"><span class="logo-mark">د</span><span>لوحة التحكم</span></a>
+<body>
+<div class="shell">
+    <aside class="side" id="sidebar" aria-label="القائمة الجانبية">
+        <a href="<?= url('admin/') ?>" class="side-logo"><?= e(config('app.name')) ?><i></i><small>لوحة التحكم</small></a>
+        <div class="side-label">المتجر</div>
         <nav>
-            <?php foreach ($nav as $key => [$href, $label, $icon]): ?>
-                <a href="<?= url('admin/' . $href) ?>" class="<?= $active === $key ? 'active' : '' ?>">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><?= $icon ?></svg>
-                    <?= $label ?>
-                    <?php if ($key === 'orders' && $newOrders): ?><span class="nav-count"><?= $newOrders ?></span><?php endif; ?>
+            <?php foreach ($nav as $key => [$href, $label, $ic]): ?>
+                <a href="<?= url('admin/' . $href) ?>" class="<?= $active === $key ? 'active' : '' ?>" <?= $active === $key ? 'aria-current="page"' : '' ?>>
+                    <?= icon($ic, 19) ?> <?= $label ?>
+                    <?php if ($key === 'orders' && $newOrders): ?><span class="nav-count" aria-label="<?= $newOrders ?> طلبات جديدة"><?= $newOrders ?></span><?php endif; ?>
                 </a>
             <?php endforeach; ?>
         </nav>
-        <div class="sidebar-foot">
-            <a href="<?= url() ?>" target="_blank">↗ عرض المتجر</a>
-            <form action="<?= url('admin/logout.php') ?>" method="post"><?= csrf_field() ?><button>تسجيل الخروج</button></form>
+        <div class="side-foot">
+            <a href="<?= url() ?>" target="_blank" rel="noopener"><?= icon('external', 18) ?> عرض المتجر</a>
+            <form action="<?= url('admin/logout.php') ?>" method="post"><?= csrf_field() ?><button type="submit"><?= icon('logout', 18) ?> تسجيل الخروج</button></form>
         </div>
     </aside>
 
-    <div class="admin-main">
-        <header class="admin-top">
-            <button class="icon-btn menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="القائمة">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-            </button>
-            <h1><?= e($pageTitle) ?></h1>
-            <div class="admin-user"><span class="avatar"><?= e(mb_substr($admin['name'], 0, 1)) ?></span><span class="hide-sm"><?= e($admin['name']) ?></span></div>
+    <div class="main">
+        <header class="top">
+            <button class="icon-btn menu-btn" type="button" data-menu aria-label="القائمة"><?= icon('menu', 20) ?></button>
+            <div>
+                <?php if (!empty($crumb)): ?><span class="crumb"><?= $crumb ?></span><?php endif; ?>
+                <h1><?= e($pageTitle) ?></h1>
+            </div>
+            <div class="top-actions">
+                <form class="top-search" action="<?= url('admin/orders.php') ?>" method="get" role="search">
+                    <?= icon('search', 16) ?>
+                    <input type="search" name="q" placeholder="ابحث عن طلب أو عميل…" aria-label="بحث في الطلبات">
+                </form>
+                <a href="<?= url('admin/orders.php?status=new') ?>" class="icon-btn" aria-label="الطلبات الجديدة" style="position:relative">
+                    <?= icon('bell', 18) ?>
+                    <?php if ($newOrders): ?><span style="position:absolute;top:8px;left:9px;width:8px;height:8px;border-radius:50%;background:var(--accent);border:2px solid #fff"></span><?php endif; ?>
+                </a>
+                <div class="user-chip"><span class="name"><?= e($admin['name']) ?></span><span class="avatar"><?= e(mb_substr($admin['name'], 0, 1)) ?></span></div>
+            </div>
         </header>
 
         <div class="toast-stack" aria-live="polite">
@@ -57,4 +69,4 @@ $nav = [
             <?php endforeach; ?>
         </div>
 
-        <div class="admin-content">
+        <div class="content">

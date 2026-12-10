@@ -48,6 +48,11 @@ function icon(string $name, int $size = 20, string $class = ''): string
         'pin'      => '<path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
         'clock'    => '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
         'instagram'=> '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/>',
+        'edit'     => '<path d="M4.5 19.5h4l10-10a2.1 2.1 0 0 0-3-3l-10 10zM13.5 7.5l3 3"/>',
+        'image'    => '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="m4 18 5.5-5 4 3.5 2.5-2 4 3.5"/>',
+        'users'    => '<circle cx="9" cy="8.5" r="3.5"/><path d="M3 19.5a6 6 0 0 1 12 0M15.5 5.2a3.5 3.5 0 0 1 0 6.6M17.5 14a6 6 0 0 1 3.5 5.5"/>',
+        'trend-down'=> '<path d="M3.5 7.5 9 13l4-4 7.5 7.5M15 16.5h5.5V11"/>',
+        'tag'      => '<path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z"/><circle cx="8" cy="8" r="1.4"/>',
         'x-logo'   => '<path d="M4.5 4.5 19.5 19.5M19.5 4.5l-6 6.5M10.5 13l-6 6.5"/>',
     ];
     $d = $paths[$name] ?? '';

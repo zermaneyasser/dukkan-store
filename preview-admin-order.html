@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="csrf-token" content="d79beec425e5ab19ce17d6b48386e3a4739193fe964dc451bbba02357a34d573">
+    <title>تفاصيل الطلب | لوحة تحكم دُكّان</title>
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/admin.css?v=2">
+</head>
+<!-- Static design preview of the admin panel -->
+<body>
+<div class="shell">
+    <aside class="side" id="sidebar" aria-label="القائمة الجانبية">
+        <a href="preview-admin.html" class="side-logo">دُكّان<i></i><small>لوحة التحكم</small></a>
+        <div class="side-label">المتجر</div>
+        <nav>
+                            <a href="preview-admin.html" class="" >
+                    <svg class="icon " width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg> نظرة عامة                                    </a>
+                            <a href="admin/orders.php" class="active" aria-current="page">
+                    <svg class="icon " width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5h12v19l-3-2-3 2-3-2-3 2z"/><path d="M9 7.5h6M9 11h6M9 14.5h4"/></svg> الطلبات                    <span class="nav-count" aria-label="2 طلبات جديدة">2</span>                </a>
+                            <a href="preview-admin-products.html" class="" >
+                    <svg class="icon " width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 7.5 12 3 3.5 7.5 12 12zM3.5 7.5v9L12 21l8.5-4.5v-9M12 12v9"/></svg> المنتجات                                    </a>
+                            <a href="admin/categories.php" class="" >
+                    <svg class="icon " width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg> التصنيفات                                    </a>
+                            <a href="admin/reviews.php" class="" >
+                    <svg class="icon " width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg> التقييمات                                    </a>
+                    </nav>
+        <div class="side-foot">
+            <a href="" target="_blank" rel="noopener"><svg class="icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4.5h5.5V10M19.5 4.5 11 13M17 13.5v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1h5"/></svg> عرض المتجر</a>
+            <form action="admin/logout.php" method="post"><input type="hidden" name="csrf" value="d79beec425e5ab19ce17d6b48386e3a4739193fe964dc451bbba02357a34d573"><button type="submit"><svg class="icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4.5h4.5v15H14M10 8l-4 4 4 4M6 12h10"/></svg> تسجيل الخروج</button></form>
+        </div>
+    </aside>
+
+    <div class="main">
+        <header class="top">
+            <button class="icon-btn menu-btn" type="button" data-menu aria-label="القائمة"><svg class="icon " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7h17M3.5 12h17M3.5 17h11"/></svg></button>
+            <div>
+                <span class="crumb"><a href="admin/orders.php">الطلبات</a> / DK-J1K2L3</span>                <h1>تفاصيل الطلب</h1>
+            </div>
+            <div class="top-actions">
+                <form class="top-search" action="admin/orders.php" method="get" role="search">
+                    <svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>                    <input type="search" name="q" placeholder="ابحث عن طلب أو عميل…" aria-label="بحث في الطلبات">
+                </form>
+                <a href="admin/orders.php?status=new" class="icon-btn" aria-label="الطلبات الجديدة" style="position:relative">
+                    <svg class="icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></svg>                    <span style="position:absolute;top:8px;left:9px;width:8px;height:8px;border-radius:50%;background:var(--accent);border:2px solid #fff"></span>                </a>
+                <div class="user-chip"><span class="name">مدير المتجر</span><span class="avatar">م</span></div>
+            </div>
+        </header>
+
+        <div class="toast-stack" aria-live="polite">
+                    </div>
+
+        <div class="content">
+<div class="order-head">
+    <div>
+        <h2 class="ltr">DK-J1K2L3</h2>
+        <div class="meta">
+            <span class="status st-new">جديد</span>
+            <span><svg class="icon " width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg> 2026/12/10 - 18:08</span>
+            <span>1 قطع</span>
+            <span>الدفع عند الاستلام</span>
+        </div>
+    </div>
+    <div class="btns">
+        <a class="btn" href="preview-invoice.html" target="_blank"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8.5V3.5h10v5M7 16.5H4.5v-7a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1v7H17M7 13.5h10v7H7z"/></svg> طباعة الفاتورة</a>
+        <a class="btn btn-wa" href="https://wa.me/0533334444?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%86%D9%88%D8%B1%D8%A9%20%D8%B3%D8%B9%D8%AF%D8%8C%20%D9%85%D8%B9%D9%83%20%D8%AF%D9%8F%D9%83%D9%91%D8%A7%D9%86%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%B7%D9%84%D8%A8%D9%83%20%D8%B1%D9%82%D9%85%20DK-J1K2L3." target="_blank" rel="noopener"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.2-3.7A8.3 8.3 0 1 1 8 19.1z"/><path d="M9 8.5c0 3.5 2.6 6.4 6 6.6l1-1.6-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2z"/></svg> واتساب العميل</a>
+    </div>
+</div>
+
+<div class="grid-2-rev">
+    <section class="card flush">
+        <div class="card-head"><h3>المنتجات</h3></div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>المنتج</th><th>السعر</th><th>الكمية</th><th>المجموع</th></tr></thead>
+                <tbody>
+                                    <tr>
+                        <td><div class="prod-cell"><img src="https://images.unsplash.com/photo-1706275399494-fb26bbc5da63?auto=format&amp;fit=crop&amp;w=120&amp;q=75" alt=""><div><b>باور بانك 20000 ملي أمبير</b><small><a href="product.php?slug=powerbank-20k" target="_blank">عرض في المتجر</a></small></div></div></td>
+                        <td class="num">189 ر.س</td>
+                        <td class="num">× 1</td>
+                        <td class="num"><b>189 ر.س</b></td>
+                    </tr>
+                                </tbody>
+            </table>
+        </div>
+        <div class="totals">
+            <div><span>المجموع الفرعي</span><span class="num">189 ر.س</span></div>
+            <div><span>الشحن</span><span class="num">25 ر.س</span></div>
+            <div class="grand"><span>المستحق عند الاستلام</span><span class="num">214 ر.س</span></div>
+        </div>
+    </section>
+
+    <div class="stack">
+        <form method="post" class="card form-stack">
+            <div class="card-head" style="margin:0"><h3>تحديث الحالة</h3></div>
+            <input type="hidden" name="csrf" value="d79beec425e5ab19ce17d6b48386e3a4739193fe964dc451bbba02357a34d573">            <div class="status-steps">
+                                    <label><input type="radio" name="status" value="new" checked>
+                        <span class="status st-new">جديد</span></label>
+                                    <label><input type="radio" name="status" value="processing" >
+                        <span class="status st-processing">قيد التجهيز</span></label>
+                                    <label><input type="radio" name="status" value="shipped" >
+                        <span class="status st-shipped">تم الشحن</span></label>
+                                    <label><input type="radio" name="status" value="delivered" >
+                        <span class="status st-delivered">تم التسليم</span></label>
+                                    <label><input type="radio" name="status" value="cancelled" >
+                        <span class="status st-cancelled">ملغي</span></label>
+                            </div>
+            <button class="btn btn-dark btn-block">حفظ الحالة</button>
+            <p class="muted small" style="margin:0">عند الإلغاء تُعاد الكميات إلى المخزون تلقائياً.</p>
+        </form>
+
+        <section class="card">
+            <div class="card-head" style="margin-bottom:14px"><h3>العميل</h3><span class="pill">1 طلبات · 214 ر.س</span></div>
+            <ul class="info-list">
+                <li><svg class="icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg><div><small>الاسم</small>نورة سعد</div></li>
+                <li><svg class="icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><div><small>الجوال</small><a class="ltr" href="tel:0533334444">0533334444</a></div></li>
+                <li><svg class="icon " width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><div><small>العنوان</small>مكة، العزيزية، شارع 7</div></li>
+                            </ul>
+        </section>
+    </div>
+</div>
+        </div>
+    </div>
+</div>
+
+<dialog class="dialog" id="confirmDialog">
+    <form method="dialog">
+        <div class="dialog-body">
+            <h3>تأكيد الإجراء</h3>
+            <p class="muted" data-confirm-text style="margin:0"></p>
+        </div>
+        <div class="dialog-actions">
+            <button class="btn" value="cancel">إلغاء</button>
+            <button class="btn btn-dark" value="ok" data-confirm-ok>تأكيد</button>
+        </div>
+    </form>
+</dialog>
+
+<script src="assets/js/admin.js?v=2" defer></script>
+</body>
+</html>

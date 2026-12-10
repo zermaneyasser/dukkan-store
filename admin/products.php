@@ -40,63 +40,64 @@ $categories = db()->query("SELECT id, name FROM categories ORDER BY name")->fetc
 $back = http_build_query(array_filter(['q' => $q, 'category' => $cat ?: '', 'stock' => $stockFilter]));
 
 $pageTitle = 'المنتجات';
+$crumb = count($products) . ' منتج في الكتالوج';
 $active = 'products';
 require __DIR__ . '/partials/header.php';
 ?>
-<div class="page-actions">
-    <form method="get" class="filter-bar">
-        <input type="search" name="q" value="<?= e($q) ?>" placeholder="ابحث باسم المنتج...">
-        <select name="category" onchange="this.form.submit()">
+<div class="toolbar">
+    <form method="get" role="search">
+        <div class="search-input"><?= icon('search', 16) ?><input class="input" type="search" name="q" value="<?= e($q) ?>" placeholder="ابحث باسم المنتج" aria-label="بحث"></div>
+        <select class="select" name="category" data-autosubmit aria-label="التصنيف">
             <option value="">كل التصنيفات</option>
             <?php foreach ($categories as $c): ?>
                 <option value="<?= $c['id'] ?>" <?= $cat === (int)$c['id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option>
             <?php endforeach; ?>
         </select>
-        <select name="stock" onchange="this.form.submit()">
+        <select class="select" name="stock" data-autosubmit aria-label="المخزون">
             <option value="">كل المخزون</option>
-            <option value="low" <?= $stockFilter === 'low' ? 'selected' : '' ?>>مخزون منخفض (≤ 5)</option>
+            <option value="low" <?= $stockFilter === 'low' ? 'selected' : '' ?>>مخزون منخفض (5 أو أقل)</option>
         </select>
-        <button class="btn">تصفية</button>
+        <noscript><button class="btn">تصفية</button></noscript>
     </form>
-    <a href="<?= url('admin/product-form.php') ?>" class="btn btn-primary">+ إضافة منتج</a>
+    <a href="<?= url('admin/product-form.php') ?>" class="btn btn-dark"><?= icon('plus', 16) ?> إضافة منتج</a>
 </div>
 
-<div class="card no-pad">
+<div class="card flush">
     <div class="table-wrap">
         <table class="table">
-            <thead><tr><th>المنتج</th><th>التصنيف</th><th>السعر</th><th>المخزون</th><th>الحالة</th><th></th></tr></thead>
+            <thead><tr><th>المنتج</th><th>التصنيف</th><th>السعر</th><th>المخزون</th><th>ظاهر</th><th></th></tr></thead>
             <tbody>
             <?php foreach ($products as $p): ?>
                 <tr>
                     <td>
                         <div class="prod-cell">
-                            <img src="<?= e(product_image($p['image'])) ?>" alt="" width="48" height="48">
+                            <img src="<?= e(product_image($p['image'], 120)) ?>" alt="">
                             <div>
-                                <a href="<?= url('admin/product-form.php?id=' . $p['id']) ?>"><strong><?= e($p['name']) ?></strong></a>
-                                <?php if ($p['is_featured']): ?><span class="badge badge-purple">⭐ مميز</span><?php endif; ?>
+                                <a href="<?= url('admin/product-form.php?id=' . $p['id']) ?>"><b><?= e($p['name']) ?></b></a>
+                                <?php if ($p['is_featured']): ?><span class="pill pill-dark" style="margin-top:4px"><?= icon('star', 12) ?> مميز</span><?php endif; ?>
                             </div>
                         </div>
                     </td>
                     <td><?= e($p['category_name'] ?? '—') ?></td>
-                    <td><strong><?= money($p['price']) ?></strong><?php if ($p['old_price']): ?><br><del class="muted small"><?= money($p['old_price']) ?></del><?php endif; ?></td>
-                    <td><span class="badge <?= $p['stock'] == 0 ? 'badge-red' : ($p['stock'] <= 5 ? 'badge-amber' : 'badge-green') ?>"><?= (int)$p['stock'] ?></span></td>
+                    <td class="num"><b><?= money($p['price']) ?></b><?php if ($p['old_price']): ?><br><del class="muted small"><?= money($p['old_price']) ?></del><?php endif; ?></td>
+                    <td><span class="pill <?= $p['stock'] == 0 ? 'pill-bad' : ($p['stock'] <= 5 ? 'pill-warn' : 'pill-ok') ?>"><?= $p['stock'] == 0 ? 'نفد' : (int)$p['stock'] . ' قطعة' ?></span></td>
                     <td>
                         <form method="post" class="inline">
                             <?= csrf_field() ?><input type="hidden" name="action" value="toggle"><input type="hidden" name="id" value="<?= $p['id'] ?>"><input type="hidden" name="back" value="<?= e($back) ?>">
-                            <button class="switch <?= $p['is_active'] ? 'on' : '' ?>" title="<?= $p['is_active'] ? 'ظاهر في المتجر — اضغط للإخفاء' : 'مخفي — اضغط للإظهار' ?>"><span></span></button>
+                            <button class="switch <?= $p['is_active'] ? 'on' : '' ?>" aria-label="<?= $p['is_active'] ? 'ظاهر في المتجر، اضغط للإخفاء' : 'مخفي، اضغط للإظهار' ?>" title="<?= $p['is_active'] ? 'ظاهر في المتجر' : 'مخفي' ?>"><span></span></button>
                         </form>
                     </td>
                     <td class="actions">
-                        <a href="<?= url('product.php?slug=' . urlencode($p['slug'])) ?>" target="_blank" class="btn btn-sm" title="عرض في المتجر">👁</a>
-                        <a href="<?= url('admin/product-form.php?id=' . $p['id']) ?>" class="btn btn-sm">تعديل</a>
-                        <form method="post" class="inline" data-confirm="هل أنت متأكد من حذف «<?= e($p['name']) ?>»؟">
+                        <a href="<?= url('product.php?slug=' . urlencode($p['slug'])) ?>" target="_blank" class="btn btn-sm btn-icon" aria-label="عرض في المتجر" title="عرض في المتجر"><?= icon('eye', 16) ?></a>
+                        <a href="<?= url('admin/product-form.php?id=' . $p['id']) ?>" class="btn btn-sm btn-icon" aria-label="تعديل" title="تعديل"><?= icon('edit', 16) ?></a>
+                        <form method="post" class="inline" data-confirm="سيتم حذف «<?= e($p['name']) ?>» نهائياً. الطلبات السابقة تبقى محفوظة.">
                             <?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= $p['id'] ?>">
-                            <button class="btn btn-sm btn-danger">حذف</button>
+                            <button class="btn btn-sm btn-icon btn-danger" aria-label="حذف" title="حذف"><?= icon('trash', 16) ?></button>
                         </form>
                     </td>
                 </tr>
             <?php endforeach; ?>
-            <?php if (!$products): ?><tr><td colspan="6" class="center muted" style="padding:40px">لا توجد منتجات مطابقة.</td></tr><?php endif; ?>
+            <?php if (!$products): ?><tr><td colspan="6" class="empty-row">لا توجد منتجات مطابقة.</td></tr><?php endif; ?>
             </tbody>
         </table>
     </div>
