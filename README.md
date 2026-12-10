@@ -2,6 +2,8 @@
 
 متجر إلكتروني عربي كامل بواجهة من اليمين لليسار (RTL)، مع لوحة تحكم لإدارة المنتجات والتصنيفات والطلبات. بُني من الصفر بـ PHP و MySQL و JavaScript، دون أي إطار عمل أو قالب جاهز.
 
+🔗 **المعاينة الحية:** https://dukkan-store.great-site.net  ·  لوحة التحكم: https://dukkan-store.great-site.net/admin
+
 ![الصفحة الرئيسية](screenshots/01-home.png)
 
 ## المميزات
