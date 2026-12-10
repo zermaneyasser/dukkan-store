@@ -15,6 +15,7 @@ return [
     'app' => [
         'name'          => 'دُكّان',
         'tagline'       => 'كل ما تحتاجه من التقنية في مكان واحد',
+        'whatsapp'      => '966500000000', // store WhatsApp number, digits only
         'base_url'      => '',          // e.g. '' for domain root, or '/dukkan' for a sub-folder
         'currency'      => 'ر.س',
         'shipping_fee'  => 25,          // flat shipping fee

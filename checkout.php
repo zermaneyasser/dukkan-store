@@ -97,81 +97,101 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $pageTitle = 'إتمام الطلب';
+$hideNewsletter = true;
 require __DIR__ . '/includes/header.php';
 
 function field_error(array $errors, string $key): string
 {
-    return isset($errors[$key]) ? '<span class="field-error">' . e($errors[$key]) . '</span>' : '';
+    return isset($errors[$key]) ? '<span class="err">' . e($errors[$key]) . '</span>' : '';
+}
+function has_err(array $errors, string $key): string
+{
+    return isset($errors[$key]) ? ' has-error' : '';
 }
 ?>
 <div class="page-head">
     <div class="container">
-        <nav class="breadcrumbs"><a href="<?= url() ?>">الرئيسية</a> / <a href="<?= url('cart.php') ?>">السلة</a> / <span>إتمام الطلب</span></nav>
+        <nav class="crumbs" aria-label="مسار التنقل"><a href="<?= url() ?>">الرئيسية</a> <?= icon('chev-l', 14) ?> <a href="<?= url('cart.php') ?>">السلة</a> <?= icon('chev-l', 14) ?> <span>إتمام الطلب</span></nav>
         <h1>إتمام الطلب</h1>
-        <ol class="steps"><li class="done">السلة</li><li class="current">بيانات التوصيل</li><li>تأكيد الطلب</li></ol>
     </div>
 </div>
 
-<div class="container checkout-layout">
-    <form method="post" class="card form" novalidate>
+<div class="container cart-layout">
+    <form method="post" class="checkout-form" novalidate>
         <?= csrf_field() ?>
-        <h3>بيانات التوصيل</h3>
-        <?php if ($errors): ?><div class="alert alert-error">يرجى تصحيح الحقول المظللة بالأحمر.</div><?php endif; ?>
+        <?php if ($errors): ?><div class="alert alert-error"><?= icon('close', 18) ?> يرجى تصحيح الحقول المظللة.</div><?php endif; ?>
 
-        <div class="form-row">
-            <label class="field <?= isset($errors['customer_name']) ? 'has-error' : '' ?>">
-                <span>الاسم الكامل *</span>
-                <input type="text" name="customer_name" value="<?= e($data['customer_name']) ?>" required minlength="3" maxlength="120" autocomplete="name">
-                <?= field_error($errors, 'customer_name') ?>
-            </label>
-            <label class="field <?= isset($errors['phone']) ? 'has-error' : '' ?>">
-                <span>رقم الهاتف *</span>
-                <input type="tel" name="phone" value="<?= e($data['phone']) ?>" required dir="ltr" placeholder="05xxxxxxxx" autocomplete="tel">
-                <?= field_error($errors, 'phone') ?>
-            </label>
-        </div>
-        <label class="field <?= isset($errors['city']) ? 'has-error' : '' ?>">
-            <span>المدينة *</span>
-            <input type="text" name="city" value="<?= e($data['city']) ?>" required list="cities" autocomplete="address-level2">
-            <datalist id="cities"><option>الرياض</option><option>جدة</option><option>مكة</option><option>المدينة المنورة</option><option>الدمام</option><option>الخبر</option></datalist>
-            <?= field_error($errors, 'city') ?>
-        </label>
-        <label class="field <?= isset($errors['address']) ? 'has-error' : '' ?>">
-            <span>العنوان بالتفصيل *</span>
-            <input type="text" name="address" value="<?= e($data['address']) ?>" required placeholder="الحي، الشارع، رقم المبنى" autocomplete="street-address">
-            <?= field_error($errors, 'address') ?>
-        </label>
-        <label class="field <?= isset($errors['notes']) ? 'has-error' : '' ?>">
-            <span>ملاحظات (اختياري)</span>
-            <textarea name="notes" rows="3" maxlength="1000" placeholder="مثال: التوصيل بعد العصر"><?= e($data['notes']) ?></textarea>
-            <?= field_error($errors, 'notes') ?>
-        </label>
-
-        <div class="pay-method">
-            <input type="radio" id="cod" checked disabled>
-            <label for="cod"><strong>💵 الدفع عند الاستلام</strong><small>ادفع نقداً لمندوب التوصيل عند استلام طلبك.</small></label>
+        <div class="form-card">
+            <h3><span class="step">1</span> بيانات التواصل</h3>
+            <div class="form-grid">
+                <div class="form-group<?= has_err($errors, 'customer_name') ?>">
+                    <label for="f-name">الاسم الكامل</label>
+                    <input class="field" id="f-name" type="text" name="customer_name" value="<?= e($data['customer_name']) ?>" required minlength="3" maxlength="120" autocomplete="name">
+                    <?= field_error($errors, 'customer_name') ?>
+                </div>
+                <div class="form-group<?= has_err($errors, 'phone') ?>">
+                    <label for="f-phone">رقم الجوال</label>
+                    <input class="field" id="f-phone" type="tel" name="phone" value="<?= e($data['phone']) ?>" required dir="ltr" placeholder="05xxxxxxxx" autocomplete="tel" inputmode="tel">
+                    <?= field_error($errors, 'phone') ?>
+                </div>
+            </div>
         </div>
 
-        <button type="submit" class="btn btn-primary btn-lg btn-block" data-loading-text="جاري تأكيد الطلب...">تأكيد الطلب · <?= money($cart['total']) ?></button>
+        <div class="form-card">
+            <h3><span class="step">2</span> عنوان التوصيل</h3>
+            <div class="form-grid">
+                <div class="form-group<?= has_err($errors, 'city') ?>">
+                    <label for="f-city">المدينة</label>
+                    <input class="field" id="f-city" type="text" name="city" value="<?= e($data['city']) ?>" required list="cities" autocomplete="address-level2">
+                    <datalist id="cities"><option>الرياض</option><option>جدة</option><option>مكة</option><option>المدينة المنورة</option><option>الدمام</option><option>الخبر</option></datalist>
+                    <?= field_error($errors, 'city') ?>
+                </div>
+                <div class="form-group<?= has_err($errors, 'address') ?>">
+                    <label for="f-address">العنوان بالتفصيل</label>
+                    <input class="field" id="f-address" type="text" name="address" value="<?= e($data['address']) ?>" required placeholder="الحي، الشارع، رقم المبنى" autocomplete="street-address">
+                    <?= field_error($errors, 'address') ?>
+                </div>
+                <div class="form-group full<?= has_err($errors, 'notes') ?>">
+                    <label for="f-notes">ملاحظات للمندوب <span class="muted">(اختياري)</span></label>
+                    <textarea class="field" id="f-notes" name="notes" rows="3" maxlength="1000" placeholder="مثال: التوصيل بعد العصر"><?= e($data['notes']) ?></textarea>
+                    <?= field_error($errors, 'notes') ?>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <h3><span class="step">3</span> طريقة الدفع</h3>
+            <label class="pay-option">
+                <input type="radio" name="pay" value="cod" checked>
+                <div><b>الدفع عند الاستلام</b><small>ادفع نقداً أو بالشبكة لمندوب التوصيل.</small></div>
+                <?= icon('cash', 22) ?>
+            </label>
+            <div class="pay-option disabled" aria-disabled="true">
+                <input type="radio" disabled>
+                <div><b>بطاقة مدى / فيزا</b><small>قريباً</small></div>
+                <?= icon('shield', 22) ?>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-dark btn-block" style="height:56px;font-size:16px" data-loading-text="جاري تأكيد الطلب…">تأكيد الطلب · <?= money($cart['total']) ?></button>
+        <p class="muted" style="text-align:center;font-size:13px;margin:0">بالضغط على تأكيد الطلب سنتواصل معك هاتفياً قبل الشحن.</p>
     </form>
 
-    <aside class="summary-card">
-        <h3>طلبك (<?= $cart['count'] ?> منتج)</h3>
-        <ul class="mini-items">
+    <aside class="summary" aria-label="ملخص الطلب">
+        <h3>طلبك (<?= $cart['count'] ?> قطع)</h3>
+        <div class="mini-items">
             <?php foreach ($cart['items'] as $item): ?>
-                <li>
-                    <img src="<?= e(product_image($item['image'])) ?>" alt="" width="52" height="52">
-                    <span><?= e($item['name']) ?> <small class="muted">× <?= (int)$item['qty'] ?></small></span>
-                    <strong><?= money($item['line_total']) ?></strong>
-                </li>
+                <div class="mini-item">
+                    <span class="ph"><img src="<?= e(product_image($item['image'], 160)) ?>" alt=""><span class="q"><?= (int)$item['qty'] ?></span></span>
+                    <span><?= e($item['name']) ?></span>
+                    <b><?= money($item['line_total']) ?></b>
+                </div>
             <?php endforeach; ?>
-        </ul>
-        <dl class="summary-rows">
-            <div><dt>المجموع الفرعي</dt><dd><?= money($cart['subtotal']) ?></dd></div>
-            <div><dt>الشحن</dt><dd><?= $cart['shipping'] > 0 ? money($cart['shipping']) : 'مجاني' ?></dd></div>
-            <div class="summary-total"><dt>الإجمالي</dt><dd><?= money($cart['total']) ?></dd></div>
-        </dl>
-        <a href="<?= url('cart.php') ?>" class="link-more">→ تعديل السلة</a>
+        </div>
+        <div class="sum-row"><span>المجموع الفرعي</span><span><?= money($cart['subtotal']) ?></span></div>
+        <div class="sum-row"><span>الشحن</span><span><?= $cart['shipping'] > 0 ? money($cart['shipping']) : 'مجاني' ?></span></div>
+        <div class="sum-row total"><span>الإجمالي</span><span><?= money($cart['total']) ?></span></div>
+        <a href="<?= url('cart.php') ?>" class="link-arrow" style="justify-self:start"><?= icon('arrow-r', 16) ?> تعديل السلة</a>
     </aside>
 </div>
 

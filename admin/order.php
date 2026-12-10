@@ -56,69 +56,81 @@ $items = db()->prepare("SELECT oi.*, p.image, p.slug FROM order_items oi LEFT JO
 $items->execute([$id]);
 $items = $items->fetchAll();
 
-$pageTitle = 'الطلب ' . $order['order_number'];
+$itemsCount = array_sum(array_column($items, 'quantity'));
+$history = db()->prepare("SELECT COUNT(*) c, COALESCE(SUM(total), 0) t FROM orders WHERE phone = ? AND status <> 'cancelled'");
+$history->execute([$order['phone']]);
+$history = $history->fetch();
+$waMsg = 'مرحباً ' . $order['customer_name'] . '، معك ' . config('app.name') . ' بخصوص طلبك رقم ' . $order['order_number'] . '.';
+
+$pageTitle = 'تفاصيل الطلب';
+$crumb = '<a href="' . url('admin/orders.php') . '">الطلبات</a> / ' . e($order['order_number']);
 $active = 'orders';
 require __DIR__ . '/partials/header.php';
 ?>
-<a href="<?= url('admin/orders.php') ?>" class="link-more">→ رجوع للطلبات</a>
-
-<div class="admin-grid admin-grid-rev">
+<div class="order-head">
     <div>
-        <div class="card">
-            <div class="card-head">
-                <h3>المنتجات</h3>
-                <span class="badge <?= $statuses[$order['status']]['class'] ?>"><?= $statuses[$order['status']]['label'] ?></span>
-            </div>
-            <div class="table-wrap">
-                <table class="table">
-                    <thead><tr><th>المنتج</th><th>السعر</th><th>الكمية</th><th>المجموع</th></tr></thead>
-                    <tbody>
-                    <?php foreach ($items as $it): ?>
-                        <tr>
-                            <td><div class="prod-cell"><img src="<?= e(product_image($it['image'])) ?>" alt="" width="44" height="44"><?= e($it['product_name']) ?></div></td>
-                            <td><?= money($it['price']) ?></td>
-                            <td>× <?= (int)$it['quantity'] ?></td>
-                            <td><strong><?= money($it['price'] * $it['quantity']) ?></strong></td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-            <dl class="summary-rows order-totals">
-                <div><dt>المجموع الفرعي</dt><dd><?= money($order['subtotal']) ?></dd></div>
-                <div><dt>الشحن</dt><dd><?= $order['shipping'] > 0 ? money($order['shipping']) : 'مجاني' ?></dd></div>
-                <div class="summary-total"><dt>الإجمالي (الدفع عند الاستلام)</dt><dd><?= money($order['total']) ?></dd></div>
-            </dl>
+        <h2 class="ltr"><?= e($order['order_number']) ?></h2>
+        <div class="meta">
+            <span class="status st-<?= e($order['status']) ?>"><?= e($statuses[$order['status']]['label']) ?></span>
+            <span><?= icon('clock', 15) ?> <?= e(date('Y/m/d - H:i', strtotime($order['created_at']))) ?></span>
+            <span><?= $itemsCount ?> قطع</span>
+            <span>الدفع عند الاستلام</span>
         </div>
     </div>
+    <div class="btns">
+        <a class="btn" href="<?= url('admin/invoice.php?id=' . $order['id']) ?>" target="_blank"><?= icon('print', 16) ?> طباعة الفاتورة</a>
+        <a class="btn btn-wa" href="https://wa.me/<?= e(preg_replace('/\D/', '', $order['phone'])) ?>?text=<?= rawurlencode($waMsg) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 16) ?> واتساب العميل</a>
+    </div>
+</div>
 
-    <div>
-        <form method="post" class="card form">
-            <h3>حالة الطلب</h3>
+<div class="grid-2-rev">
+    <section class="card flush">
+        <div class="card-head"><h3>المنتجات</h3></div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>المنتج</th><th>السعر</th><th>الكمية</th><th>المجموع</th></tr></thead>
+                <tbody>
+                <?php foreach ($items as $it): ?>
+                    <tr>
+                        <td><div class="prod-cell"><img src="<?= e(product_image($it['image'], 120)) ?>" alt=""><div><b><?= e($it['product_name']) ?></b><?php if ($it['slug']): ?><small><a href="<?= url('product.php?slug=' . urlencode($it['slug'])) ?>" target="_blank">عرض في المتجر</a></small><?php endif; ?></div></div></td>
+                        <td class="num"><?= money($it['price']) ?></td>
+                        <td class="num">× <?= (int)$it['quantity'] ?></td>
+                        <td class="num"><b><?= money($it['price'] * $it['quantity']) ?></b></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <div class="totals">
+            <div><span>المجموع الفرعي</span><span class="num"><?= money($order['subtotal']) ?></span></div>
+            <div><span>الشحن</span><span class="num"><?= $order['shipping'] > 0 ? money($order['shipping']) : 'مجاني' ?></span></div>
+            <div class="grand"><span>المستحق عند الاستلام</span><span class="num"><?= money($order['total']) ?></span></div>
+        </div>
+    </section>
+
+    <div class="stack">
+        <form method="post" class="card form-stack">
+            <div class="card-head" style="margin:0"><h3>تحديث الحالة</h3></div>
             <?= csrf_field() ?>
-            <div class="status-options">
+            <div class="status-steps">
                 <?php foreach ($statuses as $key => $st): ?>
-                    <label class="status-opt"><input type="radio" name="status" value="<?= $key ?>" <?= $order['status'] === $key ? 'checked' : '' ?>>
-                        <span class="badge <?= $st['class'] ?>"><?= $st['label'] ?></span></label>
+                    <label><input type="radio" name="status" value="<?= e($key) ?>" <?= $order['status'] === $key ? 'checked' : '' ?>>
+                        <span class="status st-<?= e($key) ?>"><?= e($st['label']) ?></span></label>
                 <?php endforeach; ?>
             </div>
-            <button class="btn btn-primary btn-block">تحديث الحالة</button>
-            <p class="muted small">عند الإلغاء تُعاد الكميات إلى المخزون تلقائياً.</p>
+            <button class="btn btn-dark btn-block">حفظ الحالة</button>
+            <p class="muted small" style="margin:0">عند الإلغاء تُعاد الكميات إلى المخزون تلقائياً.</p>
         </form>
 
-        <div class="card">
-            <h3>بيانات العميل</h3>
+        <section class="card">
+            <div class="card-head" style="margin-bottom:14px"><h3>العميل</h3><span class="pill"><?= (int)$history['c'] ?> طلبات · <?= money($history['t']) ?></span></div>
             <ul class="info-list">
-                <li><span>الاسم</span><strong><?= e($order['customer_name']) ?></strong></li>
-                <li><span>الهاتف</span><a href="tel:<?= e($order['phone']) ?>" dir="ltr"><strong><?= e($order['phone']) ?></strong></a></li>
-                <li><span>المدينة</span><strong><?= e($order['city']) ?></strong></li>
-                <li><span>العنوان</span><strong><?= e($order['address']) ?></strong></li>
-                <?php if ($order['notes']): ?><li><span>ملاحظات</span><strong><?= nl2br(e($order['notes'])) ?></strong></li><?php endif; ?>
-                <li><span>تاريخ الطلب</span><strong><?= e(date('Y/m/d - H:i', strtotime($order['created_at']))) ?></strong></li>
+                <li><?= icon('user', 18) ?><div><small>الاسم</small><?= e($order['customer_name']) ?></div></li>
+                <li><?= icon('phone', 18) ?><div><small>الجوال</small><a class="ltr" href="tel:<?= e($order['phone']) ?>"><?= e($order['phone']) ?></a></div></li>
+                <li><?= icon('pin', 18) ?><div><small>العنوان</small><?= e($order['city']) ?>، <?= e($order['address']) ?></div></li>
+                <?php if ($order['notes']): ?><li><?= icon('mail', 18) ?><div><small>ملاحظات</small><?= nl2br(e($order['notes'])) ?></div></li><?php endif; ?>
             </ul>
-            <a class="btn btn-block wa-btn" target="_blank" rel="noopener"
-               href="https://wa.me/<?= e(preg_replace('/\D/', '', $order['phone'])) ?>?text=<?= rawurlencode('مرحباً ' . $order['customer_name'] . '، بخصوص طلبك رقم ' . $order['order_number'] . ' من ' . config('app.name')) ?>">💬 تواصل عبر واتساب</a>
-        </div>
+        </section>
     </div>
 </div>
 <?php require __DIR__ . '/partials/footer.php'; ?>

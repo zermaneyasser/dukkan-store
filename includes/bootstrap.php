@@ -7,6 +7,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/functions.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/cart.php';
+require_once __DIR__ . '/icons.php';
 
 $debug = (bool)config('app.debug');
 error_reporting(E_ALL);

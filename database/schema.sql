@@ -6,6 +6,7 @@
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS reviews;
 DROP TABLE IF EXISTS order_items;
 DROP TABLE IF EXISTS orders;
 DROP TABLE IF EXISTS products;
@@ -33,6 +34,7 @@ CREATE TABLE categories (
     name       VARCHAR(100) NOT NULL,
     slug       VARCHAR(120) NOT NULL UNIQUE,
     icon       VARCHAR(10)  NULL,
+    image      VARCHAR(255) NULL,             -- cover image (file name or URL)
     created_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -48,7 +50,9 @@ CREATE TABLE products (
     price       DECIMAL(10,2) NOT NULL,
     old_price   DECIMAL(10,2) NULL,            -- price before discount (optional)
     stock       INT UNSIGNED  NOT NULL DEFAULT 0,
-    image       VARCHAR(255)  NULL,            -- file name inside /uploads
+    image       VARCHAR(255)  NULL,            -- main image: file name in /uploads or full URL
+    gallery     TEXT          NULL,            -- extra images, one per line
+    specs       TEXT          NULL,            -- "Label: value" per line
     is_featured TINYINT(1)    NOT NULL DEFAULT 0,
     is_active   TINYINT(1)    NOT NULL DEFAULT 1,
     created_at  TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -96,4 +100,19 @@ CREATE TABLE order_items (
         FOREIGN KEY (order_id)   REFERENCES orders(id)   ON DELETE CASCADE,
     CONSTRAINT fk_items_product
         FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------
+-- Customer reviews
+-- ---------------------------------------------------------
+CREATE TABLE reviews (
+    id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    product_id  INT UNSIGNED NOT NULL,
+    name        VARCHAR(80)  NOT NULL,
+    rating      TINYINT UNSIGNED NOT NULL,
+    comment     TEXT         NOT NULL,
+    is_approved TINYINT(1)   NOT NULL DEFAULT 1,
+    created_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_reviews_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
+    INDEX idx_reviews_product (product_id, is_approved)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
