@@ -4,3 +4,4 @@ uploads/*
 !uploads/p-*.svg
 !uploads/.htaccess
 .DS_Store
+MOSTAQL.md
