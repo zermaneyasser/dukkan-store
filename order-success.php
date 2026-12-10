@@ -17,35 +17,38 @@ $items->execute([$order['id']]);
 $items = $items->fetchAll();
 
 $pageTitle = 'تم استلام طلبك';
+$waText = 'مرحباً، بخصوص طلبي رقم ' . $order['order_number'];
+$hideNewsletter = true;
 require __DIR__ . '/includes/header.php';
 ?>
-<div class="container narrow">
-    <div class="card success-card">
-        <div class="success-icon">✓</div>
-        <h1>شكراً لك، <?= e($order['customer_name']) ?>!</h1>
-        <p>تم استلام طلبك بنجاح وسنتواصل معك على الرقم <strong dir="ltr"><?= e($order['phone']) ?></strong> لتأكيد التوصيل.</p>
-        <div class="order-number">
-            <span>رقم الطلب</span>
-            <strong dir="ltr"><?= e($order['order_number']) ?></strong>
-            <button type="button" class="btn btn-sm" data-copy="<?= e($order['order_number']) ?>">نسخ</button>
+<div class="container" style="padding-top:48px">
+    <div class="success-card">
+        <div class="success-icon"><?= icon('check', 36) ?></div>
+        <h1 style="font-size:clamp(26px,3vw,38px);letter-spacing:-.02em">شكراً لك، <?= e($order['customer_name']) ?>!</h1>
+        <p class="muted">استلمنا طلبك وسنتصل بك على <span class="ltr"><?= e($order['phone']) ?></span> لتأكيده قبل الشحن.</p>
+        <div class="order-code">
+            رقم الطلب: <span class="ltr"><?= e($order['order_number']) ?></span>
+            <button type="button" data-copy="<?= e($order['order_number']) ?>" aria-label="نسخ رقم الطلب"><?= icon('copy', 16) ?></button>
         </div>
-        <p class="muted small">احتفظ برقم الطلب لتتبعه في أي وقت.</p>
 
-        <table class="table order-table">
-            <thead><tr><th>المنتج</th><th>الكمية</th><th>المجموع</th></tr></thead>
-            <tbody>
+        <div class="timeline">
+            <div class="tl-step done current"><span class="tl-dot"><?= icon('check', 16) ?></span>تم الاستلام</div>
+            <div class="tl-step"><span class="tl-dot"><?= icon('box', 16) ?></span>قيد التجهيز</div>
+            <div class="tl-step"><span class="tl-dot"><?= icon('truck', 16) ?></span>تم الشحن</div>
+            <div class="tl-step"><span class="tl-dot"><?= icon('home', 16) ?></span>تم التسليم</div>
+        </div>
+
+        <div class="summary" style="position:static;text-align:start;margin-bottom:28px">
             <?php foreach ($items as $it): ?>
-                <tr><td><?= e($it['product_name']) ?></td><td><?= (int)$it['quantity'] ?></td><td><?= money($it['price'] * $it['quantity']) ?></td></tr>
+                <div class="sum-row"><span><?= e($it['product_name']) ?> × <?= (int)$it['quantity'] ?></span><span><?= money($it['price'] * $it['quantity']) ?></span></div>
             <?php endforeach; ?>
-            </tbody>
-            <tfoot>
-                <tr><td colspan="2">الشحن</td><td><?= $order['shipping'] > 0 ? money($order['shipping']) : 'مجاني' ?></td></tr>
-                <tr class="summary-total"><td colspan="2">الإجمالي (عند الاستلام)</td><td><?= money($order['total']) ?></td></tr>
-            </tfoot>
-        </table>
+            <div class="sum-row"><span>الشحن</span><span><?= $order['shipping'] > 0 ? money($order['shipping']) : 'مجاني' ?></span></div>
+            <div class="sum-row total"><span>الإجمالي عند الاستلام</span><span><?= money($order['total']) ?></span></div>
+        </div>
 
-        <div class="hero-cta center">
-            <a href="<?= url('track.php?no=' . urlencode($order['order_number']) . '&phone=' . urlencode($order['phone'])) ?>" class="btn btn-primary">تتبع الطلب</a>
+        <div class="hero-cta" style="justify-content:center;margin:0">
+            <a href="<?= url('track.php?no=' . urlencode($order['order_number']) . '&phone=' . urlencode($order['phone'])) ?>" class="btn btn-dark">تتبع الطلب</a>
+            <a href="https://wa.me/<?= e(store_whatsapp()) ?>?text=<?= rawurlencode($waText) ?>" class="btn btn-whatsapp" style="width:auto" target="_blank" rel="noopener"><?= icon('whatsapp', 18) ?> تواصل عبر واتساب</a>
             <a href="<?= url('products.php') ?>" class="btn btn-ghost">متابعة التسوق</a>
         </div>
     </div>

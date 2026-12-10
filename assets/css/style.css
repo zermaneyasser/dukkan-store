@@ -317,6 +317,9 @@ textarea.field { height: auto; padding: 12px 14px; min-height: 110px; resize: ve
 .empty-state .icon { color: var(--muted); margin: 0 auto 16px; }
 .empty-state h3 { font-size: 22px; }
 
+.product-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .product-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .filters [data-filters-head] { display: flex !important; } }
+
 /* ---------- Product page ---------- */
 .pdp { display: grid; grid-template-columns: 1.15fr 1fr; gap: 64px; padding-bottom: 80px; }
 .gallery { display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-self: start; position: sticky; top: calc(var(--header-h) + 20px); }
@@ -602,7 +605,8 @@ textarea.field { height: auto; padding: 12px 14px; min-height: 110px; resize: ve
     .services, .footer-grid { grid-template-columns: minmax(0, 1fr); }
     .service + .service { border-inline-start: 0; border-top: 1px solid var(--line); }
     .form-grid { grid-template-columns: minmax(0, 1fr); }
-    .assure { grid-template-columns: minmax(0, 1fr); }
+    .assure { gap: 8px; }
+    .assure div { padding: 12px 10px; font-size: 12px; }
     .success-card { padding: 32px 20px; }
     .toast-stack { inset-inline: 16px; bottom: 16px; }
     .footer-bottom .container { justify-content: center; text-align: center; }

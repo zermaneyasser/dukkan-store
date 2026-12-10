@@ -1,5 +1,6 @@
 </main>
 
+<?php if (empty($hideNewsletter)): ?>
 <section class="container" aria-label="النشرة البريدية">
     <div class="newsletter">
         <div>
@@ -13,6 +14,7 @@
         </form>
     </div>
 </section>
+<?php endif; ?>
 
 <footer class="site-footer">
     <div class="container footer-grid">

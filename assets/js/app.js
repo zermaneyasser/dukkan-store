@@ -51,6 +51,7 @@
     const closeAll = () => {
         drawer?.classList.remove('open'); drawer?.setAttribute('aria-hidden', 'true');
         modal?.classList.remove('open');
+        $('[data-filters]')?.classList.remove('open');
         lock(false);
         lastFocus?.focus?.();
     };
@@ -205,6 +206,90 @@
     $$('form [data-loading-text]').forEach((btn) => btn.form.addEventListener('submit', () => {
         btn.disabled = true; btn.textContent = btn.dataset.loadingText;
     }));
+
+
+    /* ---------- Shop: filters sheet (mobile) + sort auto-submit ---------- */
+    const filters = $('[data-filters]');
+    $$('[data-filters-toggle]').forEach((b) => b.addEventListener('click', () => {
+        const open = filters.classList.toggle('open');
+        lock(open);
+    }));
+    $$('[data-autosubmit]').forEach((sel) => sel.addEventListener('change', () => sel.form.submit()));
+
+    /* ---------- Product page: gallery, zoom, sticky buy bar ---------- */
+    const gallery = $('[data-gallery]');
+    if (gallery) {
+        const main = $('[data-main-img]', gallery);
+        const zoom = $('[data-zoom]', gallery);
+        $$('.thumbs button', gallery).forEach((t) => t.addEventListener('click', () => {
+            $$('.thumbs button', gallery).forEach((x) => x.classList.remove('active'));
+            t.classList.add('active');
+            main.style.opacity = 0;
+            setTimeout(() => { main.onload = () => (main.style.opacity = 1); main.src = t.dataset.src; }, 150);
+        }));
+        if (matchMedia('(hover: hover)').matches) {
+            zoom.addEventListener('click', () => zoom.classList.toggle('zoomed'));
+            zoom.addEventListener('mousemove', (e) => {
+                const r = zoom.getBoundingClientRect();
+                main.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`;
+            });
+            zoom.addEventListener('mouseleave', () => zoom.classList.remove('zoomed'));
+        }
+    }
+    const sticky = $('[data-sticky-buy]');
+    const mainBuy = $('[data-main-buy]');
+    if (sticky && mainBuy && 'IntersectionObserver' in window) {
+        const so = new IntersectionObserver(([en]) => {
+            const show = !en.isIntersecting && en.boundingClientRect.top < 0;
+            sticky.classList.toggle('show', show);
+            sticky.setAttribute('aria-hidden', String(!show));
+        });
+        so.observe(mainBuy);
+        $('[data-sticky-add]', sticky).addEventListener('click', () => mainBuy.requestSubmit($('[type=submit]:not([name])', mainBuy)));
+    }
+
+    /* ---------- Cart page: live quantities and totals ---------- */
+    const cartPage = $('[data-cart-page]');
+    if (cartPage) {
+        const set = (sel, html) => { const el = $(sel, cartPage); if (el) el.innerHTML = html; };
+        const refresh = (r) => {
+            setCount('[data-cart-count]', r.count);
+            set('[data-subtotal]', r.subtotal); set('[data-shipping]', r.shipping); set('[data-total]', r.total);
+            set('[data-free-text]', r.free_left ? `أضف <strong>${r.free_left}</strong> واحصل على شحن مجاني` : 'رائع! طلبك مؤهل للشحن المجاني');
+            $('[data-free]', cartPage)?.classList.toggle('done', !r.free_left);
+            const bar = $('[data-free-bar]', cartPage); if (bar) bar.style.width = r.free_progress + '%';
+            if (r.count === 0) location.reload();
+        };
+        let t;
+        cartPage.addEventListener('change', (e) => {
+            const form = e.target.closest('[data-cart-qty]');
+            if (!form) return;
+            clearTimeout(t);
+            t = setTimeout(async () => {
+                try {
+                    const r = await post(form);
+                    $('[data-line]', form.closest('[data-line-row]')).textContent = r.line;
+                    $('input[name=qty]', form).value = r.qty;
+                    refresh(r);
+                } catch { form.submit(); }
+            }, 300);
+        });
+        cartPage.addEventListener('submit', async (e) => {
+            const form = e.target.closest('[data-cart-remove], [data-cart-qty]');
+            if (!form) return;
+            e.preventDefault();
+            if (!form.matches('[data-cart-remove]')) return;
+            const row = form.closest('[data-line-row]');
+            try {
+                const r = await post(form);
+                row.style.transition = 'opacity .3s';
+                row.style.opacity = 0;
+                setTimeout(() => row.hidden = true, 300);
+                toast(r.message);
+                refresh(r);
+            } catch { form.submit(); }
+        });
+    }
 
     /* ---------- Reveal on scroll ---------- */
     const reveals = $$('.reveal');

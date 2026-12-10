@@ -25,7 +25,7 @@ $cartCount = cart_count();
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= url('assets/css/style.css') ?>?v=2">
 </head>
-<body data-base="<?= e(url()) ?>">
+<body data-base="<?= e(url()) ?>"<?= !empty($bodyPage) ? ' data-page="' . e($bodyPage) . '"' : '' ?>>
 <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
 
 <div class="announce">
